@@ -1,0 +1,28 @@
+# Bandit configuration for Python security scanning
+# https://bandit.readthedocs.io/
+
+[bandit]
+# Exclude paths
+exclude_dirs = [
+    '/venv/',
+    '/.venv/',
+    '/env/',
+    '/build/',
+    '/dist/',
+    '/__pycache__/',
+    '/.git/',
+    '/tests/',
+    '/test_*/'
+]
+
+# Test IDs to skip
+skips = [
+    'B404',  # Import subprocess - needed for legitimate use
+    'B603',  # Subprocess without shell=True check - we validate inputs
+]
+
+# Severity level
+level = MEDIUM
+
+# Confidence level
+confidence = MEDIUM

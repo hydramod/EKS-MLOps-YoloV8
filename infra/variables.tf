@@ -29,6 +29,12 @@ variable "availability_zones" {
   default     = ["us-east-1a", "us-east-1b", "us-east-1c"]
 }
 
+variable "enable_vpc_endpoints" {
+  description = "Enable VPC endpoints for AWS services (reduces NAT costs and improves security)"
+  type        = bool
+  default     = true
+}
+
 # EKS Configuration
 variable "cluster_version" {
   description = "Kubernetes version to use for the EKS cluster"

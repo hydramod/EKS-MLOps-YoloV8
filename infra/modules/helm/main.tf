@@ -310,18 +310,19 @@ resource "helm_release" "argocd" {
           type = "ClusterIP"
         }
         ingress = {
-          enabled     = true
+          enabled          = true
           ingressClassName = "nginx"
           annotations = {
-            "cert-manager.io/cluster-issuer"              = "letsencrypt-production"
-            "nginx.ingress.kubernetes.io/ssl-redirect"    = "true"
+            "cert-manager.io/cluster-issuer"               = "letsencrypt-production"
+            "nginx.ingress.kubernetes.io/ssl-redirect"     = "true"
             "nginx.ingress.kubernetes.io/backend-protocol" = "HTTP"
-            "nginx.ingress.kubernetes.io/ssl-passthrough"   = "true"
+            "nginx.ingress.kubernetes.io/ssl-passthrough"  = "true"
+            "external-dns.alpha.kubernetes.io/hostname"    = "argocd.${var.domain_name}"
           }
           hosts = ["argocd.${var.domain_name}"]
           tls = [
             {
-              secretName = "argocd-tls"
+              secretName = "argocd-tls" # pragma: allowlist secret
               hosts      = ["argocd.${var.domain_name}"]
             }
           ]
@@ -359,4 +360,22 @@ resource "helm_release" "argocd" {
     helm_release.cert_manager,
     kubectl_manifest.letsencrypt_production
   ]
+}
+
+# Cleanup hook for ArgoCD namespace
+resource "null_resource" "argocd_cleanup" {
+  triggers = {
+    namespace = kubernetes_namespace.argocd.id
+  }
+
+  provisioner "local-exec" {
+    when        = destroy
+    command     = <<-EOT
+      kubectl delete applications --all -n argocd --ignore-not-found=true --timeout=60s || true
+      kubectl patch namespace argocd -p '{"metadata":{"finalizers":[]}}' --type=merge || true
+    EOT
+    interpreter = ["bash", "-c"]
+  }
+
+  depends_on = [helm_release.argocd]
 }

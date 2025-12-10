@@ -20,11 +20,12 @@ locals {
 module "vpc" {
   source = "./modules/vpc"
 
-  project_name       = var.project_name
-  environment        = var.environment
-  vpc_cidr           = var.vpc_cidr
-  availability_zones = var.availability_zones
-  tags               = local.common_tags
+  project_name         = var.project_name
+  environment          = var.environment
+  vpc_cidr             = var.vpc_cidr
+  availability_zones   = var.availability_zones
+  enable_vpc_endpoints = var.enable_vpc_endpoints
+  tags                 = local.common_tags
 }
 
 # ECR Module
